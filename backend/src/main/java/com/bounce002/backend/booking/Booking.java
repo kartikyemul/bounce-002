@@ -18,6 +18,7 @@ public class Booking {
     private String status = "CONFIRMED";
     @Column(name = "user_id")
     private Long userId;
+    private int price;
 
     public Long getId() { return id; }
     public Long getCourtId() { return courtId; }
@@ -29,6 +30,8 @@ public class Booking {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public void setUserId(Long userId) { this.userId = userId; }
+    public int getPrice() { return price; }
+    public void setPrice(int price) { this.price = price; }
     // not a getter on purpose: the user id is never sent to the browser
     public boolean isOwnedBy(Long uid) { return userId != null && userId.equals(uid); }
 }
