@@ -34,6 +34,7 @@ public class BookingService {
         var b = new Booking();
         b.setCourtId(court.getId());
         b.setUserId(me.id());
+        b.setPrice(court.getPricePerHour()); // the price at the moment of booking
         b.setStartsAt(req.startsAt());
         b.setEndsAt(req.startsAt().plus(SlotRules.LENGTH));
         try {
@@ -80,6 +81,10 @@ public class BookingService {
 
     public List<Booking> mine(AuthUser me) {
         return bookings.findMine(me.id(), LocalDate.now(zone).atStartOfDay(zone).toInstant());
+    }
+
+    public List<Booking> history(AuthUser me) {
+        return bookings.findTop100ByUserIdOrderByStartsAtDesc(me.id());
     }
 
     private boolean canManage(Booking b, AuthUser me) {
