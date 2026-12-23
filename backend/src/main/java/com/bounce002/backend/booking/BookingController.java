@@ -32,6 +32,9 @@ public class BookingController {
     @GetMapping("/mine")
     public List<Booking> mine(@AuthenticationPrincipal AuthUser me) { return service.mine(me); }
 
+    @GetMapping("/history")
+    public List<Booking> history(@AuthenticationPrincipal AuthUser me) { return service.history(me); }
+
     @PatchMapping("/{id}/check-in")
     public Booking checkIn(@PathVariable Long id, @AuthenticationPrincipal AuthUser me) { return service.toggleCheckIn(id, me); }
 
