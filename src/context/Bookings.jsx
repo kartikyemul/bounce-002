@@ -9,13 +9,17 @@ export function BookingsProvider({ children }) {
   const { user } = useAuth()
   const [list, setList] = useState([]) // every upcoming booking, used to grey out taken slots
   const [mine, setMine] = useState([]) // the logged-in customer's own bookings
+  const [history, setHistory] = useState([]) // all of the customer's bookings, newest first, including cancelled
   const [error, setError] = useState('')
 
   const refresh = useCallback(async () => {
-    if (!user) { setList([]); setMine([]); return }
+    if (!user) { setList([]); setMine([]); setHistory([]); return }
     try {
       setList((await api.upcoming()).map(api.toBooking))
-      if (user.role === 'CUSTOMER') setMine((await api.mine()).map(api.toBooking))
+      if (user.role === 'CUSTOMER') {
+        setMine((await api.mine()).map(api.toBooking))
+        setHistory((await api.history()).map(api.toBooking))
+      }
       setError('')
     } catch (e) {
       setError(e.message)
@@ -32,5 +36,5 @@ export function BookingsProvider({ children }) {
   const checkIn = (id) => run(() => api.checkIn(id))
   const isBooked = (court, date, h) => list.some((b) => b.court === court && b.date === date && b.h === h)
 
-  return <Ctx.Provider value={{ list, mine, error, add, cancel, checkIn, isBooked }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ list, mine, history, error, add, cancel, checkIn, isBooked }}>{children}</Ctx.Provider>
 }

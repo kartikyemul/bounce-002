@@ -44,15 +44,13 @@ export const me = () => request('/api/auth/me')
 export const acceptInvite = (token, fullName, password) => post('/api/auth/accept-invite', { token, fullName, password })
 export const inchargeList = () => request('/api/admin/incharges')
 export const invite = (email, courtId) => post('/api/admin/incharges', { email, courtId })
-export const courts = () => request('/api/courts')
-export const adminCourts = () => request('/api/admin/courts')
-export const saveCourt = (id, data) =>
-  request(id ? `/api/admin/courts/${id}` : '/api/admin/courts', { method: id ? 'PUT' : 'POST', body: JSON.stringify(data) })
 
 // bookings
 export const slotInstant = (date, h) => new Date(`${date}T${String(h).padStart(2, '0')}:00:00${OFFSET}`)
 export const upcoming = () => request('/api/bookings/upcoming')
 export const mine = () => request('/api/bookings/mine')
+export const history = () => request('/api/bookings/history')
+export const canCancel = (date, h) => slotInstant(date, h) - new Date() > 2 * 60 * 60 * 1000 // same 2 hour rule as the backend
 export const book = (courtId, date, h) => post('/api/bookings', { courtId, startsAt: slotInstant(date, h).toISOString() })
 export const cancel = (id) => request(`/api/bookings/${id}`, { method: 'DELETE' })
 export const checkIn = (id) => request(`/api/bookings/${id}/check-in`, { method: 'PATCH' })
@@ -63,5 +61,5 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ })
 // turns the server's booking into the shape the pages use
 export const toBooking = (b) => {
   const d = new Date(b.startsAt)
-  return { id: b.id, court: b.courtId, date: dateFmt.format(d), h: parseInt(hourFmt.format(d), 10), checkedIn: b.status === 'CHECKED_IN' }
+  return { id: b.id, court: b.courtId, date: dateFmt.format(d), h: parseInt(hourFmt.format(d), 10), checkedIn: b.status === 'CHECKED_IN', status: b.status, price: b.price }
 }
