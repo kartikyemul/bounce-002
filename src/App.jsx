@@ -10,6 +10,7 @@ import AcceptInvite from './pages/AcceptInvite'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Customer from './pages/Customer'
+import BookingHistory from './pages/BookingHistory'
 import Incharge from './pages/Incharge'
 import Admin from './pages/Admin'
 import NotFound from './pages/NotFound'
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/app" element={<RequireRole role="CUSTOMER"><Customer /></RequireRole>} />
+        <Route path="/app/history" element={<RequireRole role="CUSTOMER"><BookingHistory /></RequireRole>} />
         <Route path="/incharge" element={<RequireRole role="INCHARGE"><Incharge /></RequireRole>} />
         <Route path="/admin" element={<RequireRole role="ADMIN"><Admin /></RequireRole>} />
         <Route path="*" element={<NotFound />} />
