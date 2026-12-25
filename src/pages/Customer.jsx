@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import DashShell from '../components/DashShell'
 import SlotGrid from '../components/SlotGrid'
+import BookingSummary from '../components/BookingSummary'
 import { useBookings } from '../context/Bookings'
 import { slotInstant } from '../api'
 import { useCourts } from '../context/Courts'
@@ -18,9 +20,12 @@ export default function Customer() {
   const [day, setDay] = useState(week[0])
   const [slot, setSlot] = useState(null)
   const [toast, setToast] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const confirm = async () => {
+    setBusy(true)
     const problem = await add({ court, date: day.key, h: slot })
+    setBusy(false)
     setToast(problem || `Booked ${cur?.name}, ${day.label} at ${fmt(slot)}`)
     setSlot(null)
     setTimeout(() => setToast(''), 3500)
@@ -51,22 +56,20 @@ export default function Customer() {
         </div>
       </div>
       <p className="text-sm text-deep/70">One-hour slots. Greyed-out slots are booked or already past.</p>
-      <SlotGrid court={court} day={day} selected={slot} onPick={setSlot} />
-      {slot !== null && (
-        <div className="flex items-center justify-between rounded-md bg-court p-4 text-mist" style={{ animation: 'fade-up .25s ease-out both' }}>
-          <p className="font-semibold">{cur?.name}, {day.label} at {fmt(slot)}, {CURRENCY}{cur?.pricePerHour}</p>
-          <button onClick={confirm} className="rounded-full bg-ball px-5 py-2 font-bold text-deep">Confirm booking</button>
-        </div>
-      )}
+      <SlotGrid court={court} day={day} selected={slot} onPick={setSlot} price={cur?.pricePerHour} />
+      {slot !== null && <BookingSummary court={cur} day={day} slot={slot} busy={busy} onConfirm={confirm} onCancel={() => setSlot(null)} />}
       <section>
-        <h2 className="text-xl font-extrabold">Upcoming bookings</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold">Upcoming bookings</h2>
+          <Link to="/app/history" className="text-sm font-bold underline">Booking history</Link>
+        </div>
         {mine.length === 0 ? (
           <p className="mt-2 text-deep/70">No bookings yet. Pick a day, a court and a slot above to book your first game.</p>
         ) : (
           <ul className="mt-2 divide-y divide-deep/15">
             {mine.map((m) => (
               <li key={m.id} className="flex items-center justify-between py-3">
-                <span>{nameOf(m.court)}, {label(m.date)} at {fmt(m.h)}</span>
+                <span>{nameOf(m.court)}, {label(m.date)} at {fmt(m.h)}, {CURRENCY}{m.price}</span>
                 {slotInstant(m.date, m.h) - new Date() > 2 * 60 * 60 * 1000 ? (
                   <button onClick={async () => { const p = await cancel(m.id); if (p) { setToast(p); setTimeout(() => setToast(''), 3500) } }}
                     className="text-sm font-bold underline">Cancel booking</button>
